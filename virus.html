@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta</head> name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SOCIAL MEDIA VIRUS DETECTED</title>
+  <style></style>
+    /* Full-screen red/black dramatic theme */
+    :root{
+      --bg-1:#0b0000;
+      --bg-2:#1a0000;
+      --red:#ff2b2b;
+      --deep-red:#9f0000;
+      --neon:#ff6b6b;
+      --muted:#ffd7d7;
+      --glass: rgba(255,255,255,0.03);
+      --accent:#ff9b9b;
+      --danger:#ff3b30;
+      --green:#39d98a;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", "Segoe UI Mono", monospace;
+    }
+
+    html,body{height:100%;margin:0;padding:0;background:radial-gradient(ellipse at center, var(--bg-2) 0%, var(--bg-1) 60%);color:var(--muted);font-family:Inter, system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;}
+
+    /* Container takes full viewport */
+    .takeover{
+      position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:32px;overflow:hidden;
+    }
+
+    .panel{
+      width:100%;max-width:1100px;background:linear-gradient(180deg, rgba(255,0,0,0.03), rgba(0,0,0,0.25));border-radius:12px;padding:34px;box-shadow:0 20px 80px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.02);border:1px solid rgba(255,0,0,0.08);
+      display:grid;grid-template-columns:1fr 420px;gap:30px;align-items:center;
+    }
+
+    /* Left: big warnings */
+    .left{
+      padding:8px 12px;
+    }
+
+    .title{
+      font-family:var(--mono);font-size:34px;letter-spacing:2px;color:var(--neon);text-transform:uppercase;margin:0 0 12px 0;position:relative;
+      text-shadow:0 0 18px rgba(255,80,80,0.18), 0 2px 0 rgba(0,0,0,0.6);
+      display:inline-block;
+      animation:blink 1.2s infinite steps(2);
+    }
+
+    @keyframes blink{0%,40%{opacity:1}50%{opacity:0.12}60%{opacity:1}100%{opacity:1}}
+
+    /* Glitch effect */
+    .title.glitch{position:relative}
+    .title.glitch::before, .title.glitch::after{content:attr(data-text);position:absolute;left:0;top:0;width:100%;overflow:hidden;clip-path:rect(0,9999px,0,0);}
+    .title.glitch::before{left:2px;text-shadow:-6px 0 var(--deep-red);animation:glitchTop 2.5s infinite linear}
+    .title.glitch::after{left:-2px;text-shadow:6px 0 var(--accent);animation:glitchBottom 3s infinite linear}
+    @keyframes glitchTop{0%{clip-path:rect(0,9999px,0,0)}10%{clip-path:rect(0,9999px,60px,0)}20%{clip-path:rect(10px,9999px,40px,0)}30%{clip-path:rect(0,9999px,70px,0)}40%{clip-path:rect(40px,9999px,80px,0)}100%{clip-path:rect(0,9999px,0,0)}}
+    @keyframes glitchBottom{0%{clip-path:rect(0,9999px,0,0)}8%{clip-path:rect(50px,9999px,90px,0)}18%{clip-path:rect(10px,9999px,40px,0)}28%{clip-path:rect(60px,9999px,110px,0)}60%{clip-path:rect(0,9999px,0,0)}100%{clip-path:rect(0,9999px,0,0)}}
+
+    .subtitle{font-size:13px;color:#ffdede;margin:6px 0 18px 0}
+
+    .warnings{display:flex;flex-direction:column;gap:10px}
+    .warn{background:linear-gradient(90deg, rgba(255,0,0,0.06), rgba(0,0,0,0.12));padding:14px 16px;border-radius:10px;border:1px solid rgba(255,0,0,0.06);font-weight:700;display:flex;align-items:center;gap:12px}
+    .warn h3{margin:0;font-size:15px;color:var(--neon);}
+    .warn p{margin:0;color:rgba(255,255,255,0.85);font-weight:600}
+
+    .big-stats{display:flex;gap:14px;margin-top:12px}
+    .stat{flex:1;padding:14px;border-radius:10px;background:rgba(0,0,0,0.2);border:1px solid rgba(255,255,255,0.03);text-align:center}
+    .stat .num{font-family:var(--mono);font-size:28px;color:var(--red);font-weight:800}
+    .stat .label{font-size:12px;color:#ffdede;margin-top:6px}
+
+    /* Right: progress + cure button */
+    .right{padding:8px 12px;display:flex;flex-direction:column;align-items:stretch;gap:18px}
+
+    .progress-wrap{background:rgba(255,255,255,0.03);padding:16px;border-radius:10px;border:1px solid rgba(255,0,0,0.06)}
+    .prog-label{font-size:12px;color:#ffdede;margin-bottom:8px;font-weight:700}
+    .progress{height:18px;background:rgba(0,0,0,0.4);border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,0.02)}
+    .progress > i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--red),#ff9a9a);box-shadow:0 6px 18px rgba(255,20,20,0.12) inset}
+    .progress-meta{display:flex;justify-content:space-between;font-size:12px;color:#ffcfcf;margin-top:8px}
+
+    /* Warning ticker */
+    .ticker{height:26px;overflow:hidden;position:relative}
+    .ticker ul{list-style:none;padding:0;margin:0;position:absolute;animation:tick 8s linear infinite}
+    .ticker li{height:26px;display:flex;align-items:center;gap:12px;color:#fff;font-weight:700}
+    @keyframes tick{0%{top:0}25%{top:-26px}50%{top:-52px}75%{top:-78px}100%{top:0}}
+
+    /* Cure button */
+    .cure{
+      padding:18px;border-radius:14px;border:0;font-weight:900;font-size:16px;background:linear-gradient(180deg,var(--green),#1fb86a);color:#02220f;cursor:pointer;box-shadow:0 12px 40px rgba(0,0,0,0.6),0 6px 20px rgba(30,200,120,0.12);transition:transform .12s ease;background-image:linear-gradient(180deg,#54f0a0,var(--green));
+    }
+    .cure:active{transform:translateY(2px) scale(.997)}
+
+    /* Subtle background noise/scan lines */
+    .scanlines{position:absolute;inset:0;pointer-events:none;background-image:repeating-linear-gradient(180deg, rgba(255,0,0,0.02) 0px, rgba(255,0,0,0.02) 1px, transparent 1px, transparent 3px);mix-blend-mode:overlay}
+
+    /* Footer jokes */
+    .fun{font-size:12px;color:#ffdede;opacity:0.95;margin-top:8px}
+
+    /* Responsive */
+    @media (max-width:920px){
+      .panel{grid-template-columns:1fr;padding:18px}
+      .right{order:2}
+      .left{order:1}
+    }
+
+  </style>
+</head>
+<body></body>
+  <div class="takeover">
+    <div class="panel" role="dialog" aria-label="Fake virus takeover">
+      <div class="left">
+        <h1 class="title glitch" data-text="SOCIAL MEDIA VIRUS DETECTED">SOCIAL MEDIA VIRUS DETECTED</h1>
+        <div class="subtitle">Your attention streams have been infected. Immediate action recommended.</div>
+
+        <div class="warnings">
+          <div class="warn">
+            <h3></h3>Focus COMPROMISED</h3>
+            <p></p>Attention vectors: infinite scroll, autoplay, dopamine triggers</p>
+          </div>
+
+          <div class="warn">
+            <h3>Doom-scrolling detected</h3>
+            <p></p>Pattern signature: doom-scroll-v3.7 — quarantine suggested</p>
+          </div>
+
+          <div class="warn">
+            <h3></h3>Productivity: 0%</h3>
+            <p></p>Estimated time wasted: dangerously high</p>
+          </div>
+        </div>
+
+        <div class="big-stats" aria-hidden="true">
+          <div class="stat">
+            <div class="num" id="statProd">0%</div>
+            <div class="label">Productivity</div>
+          </div>
+          <div class="stat">
+            <div class="num" id="statScroll">∞</div>
+            <div class="label">Scroll Depth</div>
+          </div>
+          <div class="stat">
+            <div class="num" id="statMood">-12</div>
+            <div class="label">Mood Index</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="right">
+
+        <div class="progress-wrap">
+          <div class="prog-label">Scanning your focus...</div>
+
+          <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+          <div class="progress-meta"><span id="progPercent">0%</span><span id="progHint">Status: Compromised</span></div>
+
+          <div style="height:8px"></div>
+
+          <div class="ticker" aria-hidden="true">
+            <ul></ul>
+              <li></li>Warning: Attention leak detected</li>
+              <li></li>Alert: Notifications amplifying</li>
+              <li></li>Notice: Autoplay sequence initiated</li>
+              <li></li>Info: You were nearly productive 3 hours ago</li>
+            </ul>
+          </div>
+
+        </div>
+
+        <button id="cureBtn" class="cure" aria-label="Cure the virus">CURE VIRUS</button>
+        <div class="fun">Tip: If the "CURE VIRUS" button doesn't work, try taking a deep breath, closing the tab, and going for a walk. Or press the big green button again — science!</div>
+      </div>
+
+    </div>
+
+    <div class="scanlines" aria-hidden="true"></div>
+  </div>
+
+  <script></script>
+    // Self-contained offline-friendly script that animates the fake scan and handles cure action.
+    (function(){
+      const bar = document.getElementById('bar');
+      const pct = document.getElementById('progPercent');
+      const hint = document.getElementById('progHint');
+      const statProd = document.getElementById('statProd');
+      const statScroll = document.getElementById('statScroll');
+      const statMood = document.getElementById('statMood');
+      const cureBtn = document.getElementById('cureBtn');
+      const title = document.querySelector('.title');
+
+      // Simulate scanning progress with some randomness and panic spikes
+      let progress = 0;
+      let scanning = true;
+
+      function step(){
+        if(!scanning) return;
+        // progress accelerates and sometimes jumps
+        const delta = Math.random()*3 + (progress<40?1.8: (progress<75?0.9:0.3));
+        progress = Math.min(100, progress + delta);
+        bar.style.width = progress + '%';
+        pct.textContent = Math.floor(progress) + '%';
+
+        // Update stats for dramatic effect
+        statProd.textContent = Math.max(0, 100 - Math.floor(progress*1.6)) + '%';
+        statScroll.textContent = (Math.floor(progress/2) + 'x');
+        statMood.textContent = '-' + Math.floor(progress/8);
+
+        if(progress > 20 && progress < 60){
+          hint.textContent = 'Status: Spreading';
+        } else if(progress >=60 && progress < 95){
+          hint.textContent = 'Status: Critical';
+        } else if(progress >= 95){
+          hint.textContent = 'Status: System Overloaded';
+        }
+
+        // small title shake when high
+        if(progress>70 && Math.random()<0.06){
+          title.style.transform = 'translateX('+((Math.random()*6)-3)+'px)';
+          setTimeout(()=>title.style.transform='translateX(0)',180);
+        }
+
+        if(progress < 100){
+          setTimeout(step, 220 + Math.random()*180);
+        } else {
+          // At 100% show a final glitch burst
+          title.classList.add('glitch');
+          hint.textContent = 'Status: Full Infection';
+          // subtle pulses
+          bar.style.boxShadow='0 8px 40px rgba(255,0,0,0.2) inset';
+        }
+      }
+
+      // Kick off simulation after a tiny delay
+      setTimeout(step, 300);
+
+      // Cure action: turn off focusMode in the extension storage and notify background/content scripts
+      async function cure(){
+        try{
+          // optimistic UI
+          cureBtn.disabled = true;
+          cureBtn.textContent = 'CURING...';
+
+          // Save to storage
+          if(chrome && chrome.storage && chrome.runtime){
+            await new Promise((resolve, reject)=>{
+              try{
+                chrome.storage.local.set({focusMode:false}, ()=>{
+                  // notify background / content scripts
+                  try{ chrome.runtime.sendMessage({type:'focusModeChanged', focusMode:false}); }catch(e){}
+                  resolve();
+                });
+              }catch(e){reject(e)}
+            });
+
+            // Attempt to refresh the active tab so the content script can revert changes
+            try{
+              const tabs = await new Promise((res, rej)=>{
+                try{ chrome.tabs.query({active:true,currentWindow:true}, (t)=>res(t)); }catch(e){rej(e)}
+              });
+              if(tabs && tabs[0] && tabs[0].id){
+                try{ chrome.tabs.reload(tabs[0].id); }catch(e){}
+              }
+            }catch(e){ /* non-critical */ }
+          } else {
+            // If chrome APIs unavailable (very rare), fallback: reload
+            setTimeout(()=>location.reload(),400);
+          }
+
+          // show success
+          cureBtn.textContent = 'CURED ✓';
+          cureBtn.style.background = 'linear-gradient(180deg,#baf7d4,#39d98a)';
+          cureBtn.style.color = '#02220f';
+
+          // fun message, then close if possible
+          document.querySelector('.fun').textContent = 'Focus restored. Go do something brilliant. Closing...';
+
+          setTimeout(()=>{
+            try{ window.close(); }catch(e){}
+          },900);
+
+        }catch(err){
+          console.error('Cure failed', err);
+          cureBtn.disabled = false;
+          cureBtn.textContent = 'CURE VIRUS';
+          document.querySelector('.fun').textContent = 'Hmm, that didn\'t work. Try closing the tab or reloading.';
+        }
+      }
+
+      cureBtn.addEventListener('click', ()=>cure());
+
+      // Add keyboard shortcut: press C to cure
+      document.addEventListener('keydown', (e)=>{
+        if(e.key.toLowerCase()==='c'){
+          cureBtn.focus();
+          cure();
+        }
+      });
+
+      // Defensive: if this page is opened while focusMode is already off, show friendly note
+      (async function checkState(){
+        try{
+          if(chrome && chrome.storage){
+            const data = await new Promise((res,rej)=>{
+              try{ chrome.storage.local.get({focusMode:true}, (d)=>res(d)); }catch(e){rej(e)}
+            });
+            if(!data.focusMode){
+              // Already off — make button say return
+              document.querySelector('.fun').textContent = 'Focus Mode already OFF. Close this tab and go create something awesome.';
+              cureBtn.textContent = 'CLOSE TAB';
+              cureBtn.addEventListener('click', ()=>{ try{ window.close(); }catch(e){} });
+            }
+          }
+        }catch(e){ /* ignore */ }
+      })();
+
+    })();
+  </script>
+</body>
+</html>

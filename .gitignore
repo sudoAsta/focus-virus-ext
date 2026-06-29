@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+
+# VS Code
+.vscode/
+
+# Node (if you ever add npm tooling)
+node_modules/
+
+# Logs
+*.log
